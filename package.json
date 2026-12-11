@@ -1,0 +1,13 @@
+{
+  "name": "hr-tracking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HR Tracking portal (我的 HR Portal): onboarding deadlines, payroll records and reports, stored in NUrul_DB.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

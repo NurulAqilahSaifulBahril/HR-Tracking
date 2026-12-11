@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>我的 HR Portal</title>
+<meta name="claude:search" content="HR 待办管理工具。输入新员工的合约签署日、入职日和 permit 到期日，自动算出 stamping、e-CP22、PERKESO、30/60/90 天评估和 permit 到期的截止日，并提供信函草稿。类似 HR 提醒清单或 onboarding tracker，适用于马来西亚公司，多人同步，可设只读或可编辑。也可上传员工 PDF，记录每月薪水、EPF 并汇总全年收入，分 internal 和 outsource 出报告。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef2f7;--surface:#fff;--ink:#1b2a49;--mute:#5d6b86;--line:#d5ddea;--navy:#1f3a6e;--orange:#d9560b;--orange-soft:#fde9da;--red:#b3261e;--red-soft:#fbe3e1;--ok:#2e7d4f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10182b;--surface:#18233d;--ink:#e8edf7;--mute:#9aa8c4;--line:#2c3a5c;--navy:#8fb0f0;--orange:#ff9a52;--orange-soft:#3b2a1f;--red:#ff8a80;--red-soft:#3d1f22;--ok:#6fd09a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10182b;--surface:#18233d;--ink:#e8edf7;--mute:#9aa8c4;--line:#2c3a5c;--navy:#8fb0f0;--orange:#ff9a52;--orange-soft:#3b2a1f;--red:#ff8a80;--red-soft:#3d1f22;--ok:#6fd09a;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:4px 0 2px;letter-spacing:.5px}h1 b{color:var(--orange)}
+.sub{color:var(--mute);margin:0 0 16px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat strong{display:block;font-size:26px;line-height:1.1}.stat span{font-size:13px;color:var(--mute)}
+.stat.red strong{color:var(--red)}.stat.org strong{color:var(--orange)}
+nav{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:14px}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 4px;font:inherit;font-weight:600;color:var(--mute);cursor:pointer}
+nav button[aria-selected="true"]{color:var(--ink);border-color:var(--orange)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--navy);color:var(--surface);border-color:var(--navy)}
+.task{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--navy);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.task.late{border-left-color:var(--red);background:var(--red-soft)}.task.soon{border-left-color:var(--orange)}.task.far{border-left-color:var(--line)}.task.done{opacity:.5}
+.task input{width:22px;height:22px;margin-top:2px;accent-color:var(--ok);flex:none}
+.task .t{font-weight:600}.task .m{font-size:13px;color:var(--mute)}
+.badge{margin-left:auto;text-align:right;font-size:13px;font-weight:700;white-space:nowrap}
+.late .badge{color:var(--red)}.soon .badge{color:var(--orange)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 2px}
+input[type=text],input[type=date],input[type=number],input[type=month],input[type=file],select,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{background:var(--orange);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin-top:12px}
+.btn.ghost{background:none;color:var(--navy);border:1px solid var(--line);margin-left:6px}
+.emp{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.emp .m{font-size:13px;color:var(--mute)}.x{background:none;border:0;color:var(--red);font:inherit;cursor:pointer;padding:6px}
+pre{white-space:pre-wrap;font:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0 0}
+.check{background:var(--orange-soft);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:10px}
+.check ul{margin:4px 0 0;padding-left:20px}
+.empty{color:var(--mute);text-align:center;padding:24px 0}
+.ro .edit,.ro .x,.ro details .row{display:none!important}
+.pill{font-size:12px;border-radius:99px;padding:1px 8px;background:var(--orange-soft);color:var(--orange);margin-left:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}tfoot td{font-weight:700}.sc{overflow-x:auto}
+details{margin-top:8px}summary{cursor:pointer;color:var(--navy);font-weight:600}.fl{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-bottom:1px solid var(--line)}.fl a{color:var(--navy);word-break:break-all}
+@page{size:A4 landscape;margin:12mm}
+@media print{#tabs,.stats,.btn,.sub{display:none}.sc{overflow:visible}table{font-size:11px}body{background:#fff;color:#000}.card{border-color:#999}}
+</style>
+</head>
+<body>
+<main>
+<h1>我的 <b>HR Portal</b></h1>
+<p class="sub">集中管理 · 自动提醒 · 进度追踪。<span id="syn">连接中…</span></p>
+<div class="stats" id="stats"></div>
+<nav role="tablist" id="tabs"></nav>
+<section id="view"></section>
+</main>
+<script>
+var TODAY=new Date();TODAY.setHours(0,0,0,0);
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function parse(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function add(s,n){var d=parse(s);d.setDate(d.getDate()+n);return iso(d)}
+function rel(n){return iso(add2(TODAY,n))}function add2(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fmt(s){var d=parse(s);return d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear()}
+var emps=[],pay={},done={},files=[],cl=null,canW=true;
+var tab="todo",filter="all",showDone=false;
+function sid(x){return String(x).replace(/[^A-Za-z0-9_-]/g,"_")}
+function put(c,id,o){if(cl)cl.collection(c).doc(sid(id)).set(o).catch(function(){})}
+function del(c,id){if(cl)cl.collection(c).doc(sid(id)).delete().catch(function(){})}
+function save(){}
+function busy(){var a=document.activeElement;return a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)}
+function refresh(){if(!busy())render()}
+// Local mode: the page's data lives in NUrul_DB, via this page's own server (/api/docs). Polls every 5 s.
+function localDb(){
+ var subs={},seq=0,pending=0,timer=null,last=null;
+ function poll(){var s0=seq;fetch("/api/docs",{cache:"no-store"}).then(function(r){if(!r.ok)throw r;return r.json()}).then(function(j){
+   if(pending||seq!==s0)return;
+   var key=JSON.stringify(j.rows);if(key===last)return;last=key;
+   Object.keys(subs).forEach(function(c){var docs=j.rows.filter(function(x){return x.collection==c}).map(function(x){return{data:function(){return x.data}}});subs[c].forEach(function(s){s.ok({docs:docs})})})
+  }).catch(function(){Object.keys(subs).forEach(function(c){subs[c].forEach(function(s){if(s.err)s.err()})})})}
+ function write(method,c,id,data){seq++;pending++;
+  return fetch("/api/docs",{method:method,headers:{"Content-Type":"application/json"},body:JSON.stringify({collection:c,id:id,data:data})})
+   .then(function(r){if(!r.ok)throw new Error("save failed "+r.status);document.getElementById("syn").textContent="已存入 NUrul_DB"})
+   .catch(function(e){document.getElementById("syn").textContent="保存失败，请重试";throw e})
+   .finally(function(){pending--;seq++;last=null;if(!pending)poll()})}
+ return{collection:function(c){return{
+  doc:function(id){return{set:function(o){return write("PUT",c,id,o)},delete:function(){return write("DELETE",c,id)}}},
+  onSnapshot:function(ok,err){(subs[c]=subs[c]||[]).push({ok:ok,err:err});clearTimeout(timer);timer=setTimeout(poll,0)}}},
+  start:function(){setInterval(poll,5000)}}}
+function sync(){
+ var st=document.getElementById("syn");
+ var local=!window.claude||!claude.use,ldb=local?localDb():null;
+ if(ldb)ldb.start();
+ (local?Promise.resolve([ldb,null]):Promise.all([claude.use("db"),claude.use("user")])).then(function(r){var d=r[0],u=r[1];
+  if(!d){st.textContent="未连接同步。请登录 claude.ai 后用链接打开。";return}
+  cl=d;
+  if(u&&u.can)Promise.resolve(u.can("data.write")).then(function(v){canW=v!==false;document.body.classList.toggle("ro",!canW);render()});
+  d.collection("emps").onSnapshot(function(sn){emps=sn.docs.map(function(x){return JSON.parse(JSON.stringify(x.data()))});emps.forEach(function(e){if(!e.type)e.type="internal"});emps.sort(function(a,b){return a.id-b.id});st.textContent="已同步";refresh()},function(){st.textContent="同步失败"});
+  d.collection("pay").onSnapshot(function(sn){pay={};sn.docs.forEach(function(x){var o=x.data();pay[o.eid+":"+o.ym]=o.v||{}});refresh()});
+  d.collection("done").onSnapshot(function(sn){done={};sn.docs.forEach(function(x){done[x.data().k]=1});refresh()});
+  d.collection("files").onSnapshot(function(sn){files=sn.docs.map(function(x){return x.data()});refresh()})
+ }).catch(function(){st.textContent="同步不可用"})}
+function tasksOf(e){
+ var t=[];
+ t.push({k:"stamp",l:"合约 Stamping",d:add(e.signed||e.start,30),m:"从 "+fmt(e.signed||e.start)+" 起算 30 天（若合约签署日不同，请自行核对）"});
+ t.push({k:"cp22",l:"e-CP22 向 LHDN 申报",d:add(e.start,30),m:"从入职日 "+fmt(e.start)+" 起算 30 天"});
+ if(e.start>="2027-01-02")t.push({k:"perkeso",l:"PERKESO 职位填补通知",d:add(e.start,7),m:"职位填补后 7 天内（开缺前另须先通知一次）"});
+ [30,60,90].forEach(function(n){t.push({k:"r"+n,l:"第 "+n+" 天评估"+(n==90?"・决定是否转正":""),d:add(e.start,n),m:n==90?"打开前两次记录，再决定转正与否":"提醒主管，按 JD 准备评估问题"})});
+ if(e.confirm)t.push({k:"confirm",l:"转正生效・调整薪资",d:e.confirm,m:"确认转正信、更新薪资"});
+ if(e.fw&&e.permit)t.push({k:"permit",l:"外劳 Permit 到期",d:e.permit,m:"到期前须办妥续期"});
+ return t.map(function(x){x.id=e.id+":"+x.k;x.who=e.name;x.co=e.co;return x})}
+function all(){var a=[];emps.forEach(function(e){a=a.concat(tasksOf(e))});
+ var eom=new Date(TODAY.getFullYear(),TODAY.getMonth()+1,0);a.push({id:"pay:"+iso(eom),l:"月底 Payroll",d:iso(eom),who:"全体员工",co:"",m:"核对工资、OT、Commission，催收试用期评估表"});
+ [0,1].forEach(function(i){var d=new Date(TODAY.getFullYear(),TODAY.getMonth()+i,15),s=iso(d),pm=(d.getMonth()+11)%12+1;
+  a.push({id:"stat:"+s,l:"EPF・SOCSO・EIS・PCB 缴交",d:s,who:"全体员工",co:"",m:pm+" 月工资的法定缴交"});
+  a.push({id:"hrd:"+s,l:"HRD Corp 征款",d:s,who:"全体员工",co:"",m:pm+" 月工资的征款（10 人以上 1%，5–9 人可选 0.5%）"})});
+ var ey=TODAY>new Date(TODAY.getFullYear(),1,28)?TODAY.getFullYear()+1:TODAY.getFullYear();
+ a.push({id:"ea:"+ey,l:"EA Form 发给员工",d:ey+"-02-28",who:"全体员工",co:"",m:"涵盖 "+(ey-1)+" 年薪酬，数字可在「报告」页核对"});
+ return a.sort(function(x,y){return x.d<y.d?-1:1})}
+function days(t){return Math.round((parse(t.d)-TODAY)/864e5)}
+function cls(n){return n<0?"late":n<=7?"soon":n<=30?"":"far"}
+function badge(n){return n<0?"逾期 "+(-n)+" 天":n==0?"今天":n+" 天后"}
+function stats(){var a=all().filter(function(t){return !done[t.id]}),l=0,s=0,m=0;
+ a.forEach(function(t){var n=days(t);if(n<0)l++;else if(n<=7)s++;if(n>=0&&n<=30)m++});
+ document.getElementById("stats").innerHTML='<div class="stat red"><strong>'+l+'</strong><span>已逾期</span></div><div class="stat org"><strong>'+s+'</strong><span>7 天内</span></div><div class="stat"><strong>'+m+'</strong><span>30 天内</span></div>'}
+function tabs(){var T=[["todo","待办"],["emp","员工"],["pay","薪资"],["rep","报告"],["letter","信函"]];
+ document.getElementById("tabs").innerHTML=T.map(function(x){return '<button role="tab" aria-selected="'+(tab==x[0])+'" data-t="'+x[0]+'">'+x[1]+'</button>'}).join("")}
+function todoView(){
+ var F=[["all","全部"],["late","逾期"],["w","7 天内"],["m","30 天内"]];
+ var h='<div class="chips">'+F.map(function(f){return '<button class="chip" aria-pressed="'+(filter==f[0])+'" data-f="'+f[0]+'">'+f[1]+'</button>'}).join("")+'<button class="chip" aria-pressed="'+showDone+'" data-sd="1">已完成</button></div>';
+ var a=all().filter(function(t){var n=days(t);
+  if(!!done[t.id]!==showDone)return false;
+  return filter=="all"||(filter=="late"&&n<0)||(filter=="w"&&n<=7)||(filter=="m"&&n<=30)});
+ if(!a.length)h+='<p class="empty">'+(showDone?"还没有完成的项目。":"这里没有待办。到「员工」页新增一位新人，截止日会自动出现。")+'</p>';
+ a.forEach(function(t){var n=days(t);h+='<div class="task '+(done[t.id]?"done ":"")+cls(n)+'"><input type="checkbox" aria-label="标记完成" data-id="'+esc(t.id)+'" '+(done[t.id]?"checked":"")+(canW?"":" disabled")+'><div><div class="t">'+esc(t.l)+'</div><div class="m">'+esc(t.who)+(t.co?"（"+esc(t.co)+"）":"")+' ・ '+fmt(t.d)+'<br>'+esc(t.m)+'</div></div><div class="badge">'+badge(n)+'</div></div>'});
+ return h}
+function empView(){
+ var h='<div class="card edit"><h2>新增员工</h2><label for="n">姓名</label><input type="text" id="n"><label for="ty">类别</label><select id="ty"><option value="internal">Internal</option><option value="outsource">Outsource</option></select><div class="row"><div><label for="co">公司</label><select id="co"><option>Eternalgy</option><option>Brightfield</option></select></div><div><label for="ro">职位</label><input type="text" id="ro"></div></div><div class="row"><div><label for="sg">入职日</label><input type="date" id="sg"></div><div><label for="st">转正日期</label><input type="date" id="st"></div></div><div class="row"><div><label for="s1">入职薪资 (RM)</label><input type="number" min="0" step="0.01" id="s1"></div><div><label for="s2">转正后薪资 (RM)</label><input type="number" min="0" step="0.01" id="s2"></div></div><div class="row"><div><label for="rd0">加薪生效日期</label><input type="date" id="rd0"></div><div><label for="ra0">加薪后薪资 (RM)</label><input type="number" min="0" step="0.01" id="ra0"></div></div><div class="row"><div><label for="bd0">Bonus 日期</label><input type="date" id="bd0"></div><div><label for="ba0">Bonus 金额 (RM)</label><input type="number" min="0" step="0.01" id="ba0"></div></div><label><input type="checkbox" id="fw"> 外劳（需追踪 Permit）</label><div id="pw" hidden><label for="pm">Permit 到期日</label><input type="date" id="pm"></div><button class="btn" id="addE">新增并生成待办</button><p class="m" id="err" style="color:var(--red);font-size:13px"></p></div>';
+ if(!emps.length)h+='<p class="empty">还没有员工。</p>';
+ emps.forEach(function(e){h+='<div class="card"><div class="emp"><div><b>'+esc(e.name)+'</b><span class="pill">'+(e.type=="outsource"?"Outsource":"Internal")+'</span><div class="m">'+esc(e.co)+' ・ '+esc(e.role)+'<br>入职 '+fmt(e.start)+(e.confirm?' ・ 转正 '+fmt(e.confirm):'')+(e.fw&&e.permit?' ・ Permit '+fmt(e.permit):'')+(e.s1||e.s2?'<br>入职薪资 RM '+rm(num(e.s1))+(e.s2?' ・ 转正后 RM '+rm(num(e.s2)):''):'')+'</div></div><button class="x" data-del="'+e.id+'">删除</button></div><details><summary>文件（IC、信件）</summary><div id="fl'+e.id+'"></div><div class="row"><div><select id="cat'+e.id+'"><option>IC</option><option>信件</option><option>其他</option></select></div><div><input type="file" accept="application/pdf" class="up" data-eid="'+e.id+'"></div></div></details><details><summary>加薪 / Bonus（'+((e.raises||[]).length+(e.bonus||[]).length)+' 笔）</summary>'+rbList(e)+'<div class="row"><div><select id="rt'+e.id+'"><option value="r">加薪（新薪资）</option><option value="b">Bonus</option></select></div><div><input type="date" id="rd'+e.id+'"></div></div><div class="row"><div><input type="number" min="0" step="0.01" placeholder="金额 RM" id="ra'+e.id+'"></div><div><button class="btn" style="margin-top:0" data-rb="'+e.id+'">新增</button></div></div></details><details><summary>领取物品（'+(e.items||[]).length+' 项）</summary>'+itList(e)+'<div class="row"><div><select id="ic'+e.id+'"><option>衣服</option><option>电脑</option><option>手机</option><option>电话号码</option><option>其他</option></select></div><div><input type="text" placeholder="内容，如 Polo 衫 M 码、iPhone 13、012-3456789" id="in'+e.id+'"></div></div><div class="row"><div><input type="number" min="1" value="1" id="iq'+e.id+'"></div><div><input type="date" id="id'+e.id+'"></div></div><div class="row"><div><button class="btn" style="margin-top:0" data-it="'+e.id+'">新增</button></div></div></details></div>'});
+ return h}
+var L={
+ confirm:{n:"确认转正信",c:["第 30、60 天的评估记录是否齐全","主管是否同意转正","薪资或职称有无调整"],t:function(e){return "Dear "+e+",\n\nCONFIRMATION OF EMPLOYMENT\n\nWe are pleased to inform you that, following a review of your performance during the probation period, your employment is confirmed with effect from [date]. Your terms and conditions of employment remain as stated in your contract unless otherwise notified.\n\nCongratulations and thank you for your contribution.\n\nYours sincerely,\n[Name]\n[Designation], "+co()}},
+ extend:{n:"延长试用期",c:["合约是否允许延长试用期","主管是否已清楚说明未达标之处并给过反馈","延长多久、要达到什么目标"],t:function(e){return "Dear "+e+",\n\nEXTENSION OF PROBATION PERIOD\n\nFurther to the review of your performance, your probation period is extended by [x] months, from [date] to [date]. During this period you are expected to: [expectations]. Your performance will be reviewed again before the end of the extended period.\n\nYours sincerely,\n[Name]\n[Designation], "+co()}},
+ show:{n:"Show Cause Letter",c:["先核对具体哪几天的出勤或哪一次事件","员工的解释听过了吗","公司政策或合约有没有明文规定"],t:function(e){return "Dear "+e+",\n\nSHOW CAUSE LETTER\n\nIt has come to our attention that [describe the alleged misconduct, with date(s)]. You are required to explain in writing why disciplinary action should not be taken against you. Your written explanation must reach [name] by [date, time].\n\nFailure to respond may result in a decision being made based on the available information.\n\nYours sincerely,\n[Name]\n[Designation], "+co()}},
+ warn:{n:"Warning Letter",c:["Show cause 的回复已审阅","事实与政策条文对得上","此前是否已有口头提醒或书面记录"],t:function(e){return "Dear "+e+",\n\nWARNING LETTER\n\nFollowing our review of the incident on [date] and your explanation dated [date], the company finds that [finding]. This is a [first/final] written warning. You are expected to [expected conduct] with immediate effect. Further breaches may lead to stronger disciplinary action.\n\nYours sincerely,\n[Name]\n[Designation], "+co()}},
+ pip:{n:"辅导 / PIP 通知",c:["主管有没有说清楚要求、给过反馈","目标是否具体、可衡量","复核日期与支持安排"],t:function(e){return "Dear "+e+",\n\nPERFORMANCE IMPROVEMENT PLAN\n\nTo support your performance, we have agreed a [30/60/90]-day improvement plan from [date] to [date].\nAreas for improvement: [areas]\nTargets: [measurable targets]\nSupport provided: [coaching / training]\nReview meetings: [dates]\n\nYours sincerely,\n[Name]\n[Designation], "+co()}}};
+var cur={e:"",l:"confirm"};function co(){var e=emps.filter(function(x){return String(x.id)==cur.e})[0];return e?e.co:"[Company]"}
+function letterView(){
+ var e=emps.filter(function(x){return String(x.id)==cur.e})[0];var nm=e?e.name.replace(/^示例：/,""):"[Employee name]";
+ var l=L[cur.l];
+ return '<div class="card"><h2>信函草稿</h2><label for="le">员工</label><select id="le"><option value="">（未选择）</option>'+emps.map(function(x){return '<option value="'+x.id+'"'+(String(x.id)==cur.e?" selected":"")+'>'+esc(x.name)+'</option>'}).join("")+'</select><label for="lt">信函类型</label><select id="lt">'+Object.keys(L).map(function(k){return '<option value="'+k+'"'+(k==cur.l?" selected":"")+'>'+L[k].n+'</option>'}).join("")+'</select><div class="check"><b>发出前先确认：</b><ul>'+l.c.map(function(c){return "<li>"+c+"</li>"}).join("")+'</ul></div><pre id="out">'+esc(l.t(nm))+'</pre><button class="btn" id="cp">复制草稿</button></div><p class="sub">草稿只是起点。用在正式处分前，请按公司政策和马来西亚劳工法审核。</p>'}
+function loadFiles(eid){var el=document.getElementById("fl"+eid);if(!el)return;var a=files.filter(function(f){return f.eid==eid});el.innerHTML=a.length?a.map(function(f){return '<div class="fl"><a href="/_blob/'+esc(f.aid)+'" target="_blank">'+esc(f.cat)+'：'+esc(f.name)+'</a><button class="x" data-fd="'+esc(f.id)+'" data-eid="'+eid+'">删除</button></div>'}).join(""):'<div style="font-size:13px;color:var(--mute)">还没有文件。</div>'}
+function num(x){return +x||0}
+function rm(n){return n.toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2})}
+var P={e:"",ym:iso(TODAY).slice(0,7),y:TODAY.getFullYear()};
+function rec(id,ym){return pay[id+":"+ym]||{}}
+function mm(m){return String(m).padStart(2,"0")}
+function tot(e,y){var s={b:0,ot:0,cm:0,ov:0,epf:0,sc:0,eis:0,pcb:0};for(var m=1;m<=12;m++){var r=rec(e.id,y+"-"+mm(m));for(var k in s)s[k]+=num(r[k])}s.bo=0;(e.bonus||[]).forEach(function(r){if(String(r.d).slice(0,4)==String(y))s.bo+=num(r.a)});s.g=s.b+s.ot+s.cm+s.ov+s.bo;return s}
+var FD={b:"基本薪水",ot:"OT",cm:"Commission",ov:"Overriding",epf:"EPF",sc:"SOCSO",eis:"EIS",pcb:"PCB 扣税"};
+function cells(s){return '<td>'+rm(s.g)+'</td><td>'+rm(s.epf)+'</td><td>'+rm(s.sc)+'</td><td>'+rm(s.eis)+'</td><td>'+rm(s.pcb)+'</td>'}
+function payView(){
+ if(!emps.length)return '<p class="empty">请先到「员工」页新增员工。</p>';
+ var e=emps.filter(function(x){return String(x.id)==P.e})[0]||emps[0];P.e=String(e.id);
+ var r=rec(e.id,P.ym),ks=e.type=="outsource"?["cm","ov","epf","sc","eis","pcb"]:["b","ot","cm","ov","epf","sc","eis","pcb"];
+ var h='<div class="card edit"><h2>每月薪资</h2><label for="pe">员工</label><select id="pe">'+emps.map(function(x){return '<option value="'+x.id+'"'+(String(x.id)==P.e?" selected":"")+'>'+esc(x.name)+'（'+(x.type=="outsource"?"Outsource":"Internal")+'）</option>'}).join("")+'</select><label for="pmo">月份</label><input type="month" id="pmo" value="'+P.ym+'"><div class="row">'+ks.map(function(k){return '<div><label for="f_'+k+'">'+FD[k]+' (RM)</label><input type="number" step="0.01" min="0" id="f_'+k+'" value="'+(r[k]||"")+'"></div>'}).join("")+'</div><button class="btn" id="sp">保存这个月</button> <span id="ok" class="sub"></span></div>';
+ var y=P.ym.slice(0,4),rows="";
+ for(var m=1;m<=12;m++){var q=rec(e.id,y+"-"+mm(m));rows+='<tr><td>'+m+' 月</td>'+cells({g:num(q.b)+num(q.ot)+num(q.cm)+num(q.ov)+bmo(e,y+"-"+mm(m)),epf:num(q.epf),sc:num(q.sc),eis:num(q.eis),pcb:num(q.pcb)})+'</tr>'}
+ h+='<div class="card"><h2>'+esc(e.name)+' '+y+' 全年（EA Form 用）</h2><div class="sc"><table><thead><tr><th></th><th>总收入</th><th>EPF</th><th>SOCSO</th><th>EIS</th><th>PCB</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td>合计</td>'+cells(tot(e,y))+'</tr></tfoot></table></div></div>';
+ return h}
+function repView(){
+ var y=P.y,I={n:0,g:0,epf:0,sc:0,eis:0,pcb:0},O={n:0,g:0,epf:0,sc:0,eis:0,pcb:0},rows="";
+ emps.forEach(function(e){var s=tot(e,y),A=e.type=="outsource"?O:I;A.n++;for(var k in s)if(k in A&&k!="n")A[k]+=s[k];rows+='<tr><td>'+esc(e.name)+'</td><td>'+(e.type=="outsource"?"Outsource":"Internal")+'</td>'+cells(s)+'</tr>'});
+ var T={n:I.n+O.n,g:I.g+O.g,epf:I.epf+O.epf,sc:I.sc+O.sc,eis:I.eis+O.eis,pcb:I.pcb+O.pcb};
+ function line(l,A){return '<tr><td>'+l+'</td><td>'+A.n+'</td>'+cells(A)+'</tr>'}
+ var th='<th>总收入</th><th>EPF</th><th>SOCSO</th><th>EIS</th><th>PCB</th>';
+ return '<div class="card"><h2>年度报告</h2><label for="ry">年份</label><input type="number" id="ry" value="'+y+'"><div class="sc" style="margin-top:12px"><table><thead><tr><th></th><th>人数</th>'+th+'</tr></thead><tbody>'+line("Internal",I)+line("Outsource",O)+'</tbody><tfoot>'+line("合计",T)+'</tfoot></table></div><button class="btn" id="pr">打印报告</button><button class="btn ghost" id="csv">下载 CSV</button><p class="sub">存成 PDF：网页版用页面上方的 Export → PDF；下载到电脑的版本按「打印报告」再选存为 PDF。</p></div><div class="card"><h2>每位员工 '+y+' 全年</h2><div class="sc"><table><thead><tr><th>姓名</th><th>类别</th>'+th+'</tr></thead><tbody>'+rows+'</tbody></table></div></div>'+roster()+itemsReport()}
+function roster(){var r="";emps.slice().sort(function(a,b){return a.type<b.type?-1:a.type>b.type?1:a.start<b.start?-1:1}).forEach(function(e,i){r+='<tr><td>'+(i+1)+'</td><td>'+esc(e.name)+'</td><td>'+(e.type=="outsource"?"Outsource":"Internal")+'</td><td>'+esc(e.co)+'</td><td>'+esc(e.role)+'</td><td>'+fmt(e.start)+'</td><td>'+(e.confirm?fmt(e.confirm):"-")+'</td><td>'+(e.s1?rm(num(e.s1)):"-")+'</td><td>'+(e.s2?rm(num(e.s2)):"-")+'</td><td>'+curSal(e)+'</td></tr>'});
+ return '<div class="card"><h2>员工总表（'+emps.length+' 人）</h2><div class="sc"><table><thead><tr><th>#</th><th>姓名</th><th>类别</th><th>公司</th><th>职位</th><th>入职日</th><th>转正日期</th><th>入职薪资</th><th>转正后</th><th>目前薪资</th></tr></thead><tbody>'+r+'</tbody></table></div></div>'}
+function bmo(e,ym){var t=0;(e.bonus||[]).forEach(function(r){if(String(r.d).slice(0,7)==ym)t+=num(r.a)});return t}
+function rbList(e){var a=[];(e.raises||[]).forEach(function(r,i){a.push({d:r.d,t:"加薪后薪资",k:"raises",i:i,a:r.a})});(e.bonus||[]).forEach(function(r,i){a.push({d:r.d,t:"Bonus",k:"bonus",i:i,a:r.a})});a.sort(function(x,y){return x.d<y.d?-1:1});return a.length?a.map(function(r){return '<div class="fl"><span>'+fmt(r.d)+' ・ '+r.t+' RM '+rm(num(r.a))+'</span><button class="x" data-rbd="'+e.id+':'+r.k+':'+r.i+'">删除</button></div>'}).join(""):'<div style="font-size:13px;color:var(--mute)">还没有记录。</div>'}
+function curSal(e){var r=(e.raises||[]).slice().sort(function(a,b){return a.d<b.d?-1:1}),v=r.length?r[r.length-1].a:(e.s2||e.s1);return v?rm(num(v)):"-"}
+function itList(e){var a=e.items||[];return a.length?a.map(function(r,i){return '<div class="fl"><span>'+(r.d?fmt(r.d)+' ・ ':'')+esc(r.c)+'：'+esc(r.n)+' ×'+esc(r.q)+'</span><button class="x" data-itd="'+e.id+':'+i+'">删除</button></div>'}).join(""):'<div style="font-size:13px;color:var(--mute)">还没有记录。</div>'}
+function itemsReport(){var r="";emps.forEach(function(e){(e.items||[]).forEach(function(i){r+='<tr><td>'+esc(e.name)+'</td><td>'+esc(i.c)+'</td><td>'+esc(i.n)+'</td><td>'+esc(i.q)+'</td><td>'+(i.d?fmt(i.d):"-")+'</td></tr>'})});return r?'<div class="card"><h2>物品领取记录</h2><div class="sc"><table><thead><tr><th>员工</th><th>类别</th><th>内容</th><th>数量</th><th>领取日</th></tr></thead><tbody>'+r+'</tbody></table></div></div>':''}
+function csv(){var y=P.y,L=["Name,Type,Company,Basic,OT,Commission,Overriding,Bonus,Gross,EPF,SOCSO,EIS,PCB"];emps.forEach(function(e){var s=tot(e,y);L.push([e.name,e.type,e.co,s.b,s.ot,s.cm,s.ov,s.bo,s.g,s.epf,s.sc,s.eis,s.pcb].map(function(x){return '"'+String(x).replace(/"/g,'""')+'"'}).join(","))});var b=new Blob(["\ufeff"+L.join("\n")],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="hr-report-"+y+".csv";a.click()}
+function render(){stats();tabs();var v=document.getElementById("view");v.innerHTML=tab=="todo"?todoView():tab=="emp"?empView():tab=="pay"?payView():tab=="rep"?repView():letterView();if(tab=="emp")emps.forEach(function(e){loadFiles(e.id)})}
+document.addEventListener("click",function(ev){var t=ev.target;
+ if(t.dataset.t){tab=t.dataset.t;render()}
+ else if(t.dataset.f){filter=t.dataset.f;render()}
+ else if(t.dataset.sd){showDone=!showDone;render()}
+ else if(t.dataset.del){emps=emps.filter(function(x){return String(x.id)!=t.dataset.del});del("emps",t.dataset.del);render()}
+ else if(t.id=="clr"){emps=[];done={};pay={};save();render()}
+ else if(t.id=="sp"){var o={};document.querySelectorAll('[id^="f_"]').forEach(function(i){if(i.value!=="")o[i.id.slice(2)]=i.value});pay[P.e+":"+P.ym]=o;put("pay",P.e+"_"+P.ym,{eid:P.e,ym:P.ym,v:o});render();document.getElementById("ok").textContent="已保存"}
+ else if(t.id=="pr"){window.print()}
+ else if(t.id=="csv"){csv()}
+ else if(t.dataset.it){var iid=t.dataset.it,ie=emps.filter(function(x){return String(x.id)==iid})[0],nm=document.getElementById("in"+iid).value.trim();if(ie&&nm){(ie.items=ie.items||[]).push({c:document.getElementById("ic"+iid).value,n:nm,q:document.getElementById("iq"+iid).value||"1",d:document.getElementById("id"+iid).value});put("emps",ie.id,ie);render()}}
+ else if(t.dataset.itd){var w=t.dataset.itd.split(":"),ie2=emps.filter(function(x){return String(x.id)==w[0]})[0];if(ie2&&ie2.items){ie2.items.splice(+w[1],1);put("emps",ie2.id,ie2);render()}}
+ else if(t.dataset.rb){var id=t.dataset.rb,e=emps.filter(function(x){return String(x.id)==id})[0],d=document.getElementById("rd"+id).value,a=document.getElementById("ra"+id).value,ty=document.getElementById("rt"+id).value;if(e&&d&&a){var k=ty=="b"?"bonus":"raises";(e[k]=e[k]||[]).push({d:d,a:a});put("emps",e.id,e);render()}}
+ else if(t.dataset.rbd){var q=t.dataset.rbd.split(":"),e2=emps.filter(function(x){return String(x.id)==q[0]})[0];if(e2&&e2[q[1]]){e2[q[1]].splice(+q[2],1);put("emps",e2.id,e2);render()}}
+ else if(t.dataset.fd){var fo=files.filter(function(x){return x.id==t.dataset.fd})[0];files=files.filter(function(x){return x.id!=t.dataset.fd});del("files",t.dataset.fd);loadFiles(t.dataset.eid);if(fo&&window.claude)claude.use("assets").then(function(A){if(A)A.delete(fo.aid)}).catch(function(){})}
+ else if(t.id=="cp"){var s=document.getElementById("out").textContent;try{navigator.clipboard.writeText(s);t.textContent="已复制"}catch(e){var r=document.createRange();r.selectNodeContents(document.getElementById("out"));var se=getSelection();se.removeAllRanges();se.addRange(r);t.textContent="已选取，请手动复制"}}
+ else if(t.id=="addE"){var g=function(i){return document.getElementById(i).value.trim()};
+  if(!g("n")||!g("sg")){document.getElementById("err").textContent="请填写姓名和入职日。";return}
+  var fw=document.getElementById("fw").checked;
+  var o={id:Date.now(),type:g("ty"),name:g("n"),co:g("co"),role:g("ro")||"-",start:g("sg"),confirm:g("st"),fw:fw,permit:fw?g("pm"):"",s1:g("s1"),s2:g("s2"),raises:g("rd0")&&g("ra0")?[{d:g("rd0"),a:g("ra0")}]:[],bonus:g("bd0")&&g("ba0")?[{d:g("bd0"),a:g("ba0")}]:[]};emps.push(o);put("emps",o.id,o);tab="todo";render()}});
+document.addEventListener("change",function(ev){var t=ev.target;
+ if(t.dataset.id){if(t.checked){done[t.dataset.id]=1;put("done",t.dataset.id,{k:t.dataset.id})}else{delete done[t.dataset.id];del("done",t.dataset.id)}render()}
+ else if(t.id=="fw"){document.getElementById("pw").hidden=!t.checked}
+ else if(t.id=="le"){cur.e=t.value;render()}
+ else if(t.id=="lt"){cur.l=t.value;render()}
+ else if(t.id=="pe"){P.e=t.value;render()}
+ else if(t.id=="pmo"){if(t.value){P.ym=t.value;P.y=+t.value.slice(0,4);render()}}
+ else if(t.id=="ry"){P.y=+t.value||P.y;render()}
+ else if(t.classList.contains("up")&&t.files[0]){var f=t.files[0],eid=t.dataset.eid,cat=document.getElementById("cat"+eid).value;t.value="";(window.claude?claude.use("assets"):Promise.resolve(null)).then(function(A){if(!A)return;return A.upload(f).then(function(r){var o={id:String(Date.now()),eid:eid,cat:cat,name:f.name,aid:r.id};files.push(o);put("files",o.id,o);loadFiles(eid)})}).catch(function(){})}});
+render();sync();
+</script>
+</body>
+</html>
